@@ -24,6 +24,14 @@ helpers and test vectors: `xno_call_binding/binding_options.py`, `tests/test_opt
 
 Whatever option is used, the **seller ledger rules** at the end are mandatory.
 
+## Order id format
+
+Every option hashes `order_id` as text, so buyer and seller must agree on its exact bytes. An
+`order_id` is **22 to 128 characters of `A-Z a-z 0-9 _ -`** (the URL-safe base64 alphabet), matched
+case-sensitively and never trimmed or normalised. 22 characters of that alphabet carry 132 bits,
+enough for the >= 128 random bits Option B asks for. A buyer refuses an offer whose `order_id`
+does not match `^[A-Za-z0-9_-]{22,128}$` before it signs anything, and a seller never issues one.
+
 ## Option B - one invoice account per order (recommended)
 
 1. Seller derives `index = HMAC-SHA256(master_secret, "xno-binding/v1/invoice|" + order_id)[:4]`
@@ -131,6 +139,27 @@ non-loopback RPC endpoints.
 ## Test vectors
 
 All reproducible with `python3 -c` against `xno_call_binding/binding_options.py`.
+
+```
+payTo (all-zero key, burn account)  nano_1111111111111111111111111111111111111111111111111111hifc8npp
+price_raw                           50000000000000000000000000000   (0.05 XNO)
+order_id                            ord_7Kq2xN9vLm4TfR8wZ3cBhY   (26 characters, meets the order id format)
+
+Option C  order_commitment(...).hex()
+  17d8536b15a033ecd69a933eba77d8a0d151a09934faaf40a1ee5bf924a8b0a5
+Option C  commitment_rep_account(...)
+  nano_17yrcfojda3mxmdbo6syqbuxja8jc8ibkf9tox1c5ukuz6kcje77hf4mc7zf
+
+Option B  invoice_index(master_secret = 0x01 * 32, order_id)
+  ord_7Kq2xN9vLm4TfR8wZ3cBhY -> 452741868
+
+Option A  tagged_amount(price_raw, order_id, secret = 0x02 * 32)   (fallback only)
+  50615262000000000000000000000
+```
+
+The vectors below use `order-0001`, which is shorter than the order id format allows: a conforming
+buyer refuses it. They stay as hash vectors only, because existing implementations test against
+them.
 
 ```
 payTo (all-zero key, burn account)  nano_1111111111111111111111111111111111111111111111111111hifc8npp
