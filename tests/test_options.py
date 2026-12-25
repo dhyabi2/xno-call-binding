@@ -29,6 +29,25 @@ class T(unittest.TestCase):
         self.assertNotEqual(base, b.order_commitment("o2", p, 5 * 10**28))
         self.assertNotEqual(base, b.order_commitment("o1", p, 5 * 10**28 + 1))
         with self.assertRaises(TypeError): b.order_commitment("o1", p, 0.05)
+    def test_docs_vectors_and_order_id_format(self):
+        # docs/BINDING-STANDARD.md "Test vectors": the conforming order id and the legacy one.
+        import re
+        fmt = re.compile(r"^[A-Za-z0-9_-]{22,128}$")
+        p = b.pubkey_to_account(bytes(32))
+        price = 5 * 10**28
+        new = "ord_7Kq2xN9vLm4TfR8wZ3cBhY"
+        self.assertTrue(fmt.match(new))
+        self.assertEqual(b.order_commitment(new, p, price).hex(),
+                         "17d8536b15a033ecd69a933eba77d8a0d151a09934faaf40a1ee5bf924a8b0a5")
+        self.assertEqual(b.commitment_rep_account(new, p, price),
+                         "nano_17yrcfojda3mxmdbo6syqbuxja8jc8ibkf9tox1c5ukuz6kcje77hf4mc7zf")
+        self.assertEqual(b.invoice_index(b"\x01" * 32, new), 452741868)
+        self.assertEqual(b.tagged_amount(price, new, b"\x02" * 32), 50615262000000000000000000000)
+        old = "order-0001"
+        self.assertFalse(fmt.match(old))
+        self.assertEqual(b.order_commitment(old, p, price).hex(),
+                         "86e75a339b908cc926a478c1a0e5eb5dd6fc612c1d3251eb661faa78135c36cf")
+        self.assertEqual(b.invoice_index(b"\x01" * 32, old), 1000236334)
     def test_tag_rounds_up_and_float_refused(self):
         a = b.tagged_amount(5 * 10**28, "o1", b"k" * 32)
         self.assertGreaterEqual(a, 5 * 10**28)

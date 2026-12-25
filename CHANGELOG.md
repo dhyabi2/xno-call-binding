@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `docs/BINDING-STANDARD.md`: an order id is 22 to 128 characters of `A-Z a-z 0-9 _ -`,
+  matched exactly. New test vectors use a conforming order id (`ord_7Kq2xN9vLm4TfR8wZ3cBhY`);
+  the `order-0001` vectors stay as hash vectors and are marked as not conforming.
+  `tests/test_options.py::test_docs_vectors_and_order_id_format` pins both.
+
 ## 0.2.1
 
 Version bumped to 0.2.1 (`pyproject.toml`, `xno_call_binding.__version__`): the README's
